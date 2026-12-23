@@ -276,16 +276,30 @@ aside button.active:before {
   transform: translateY(-4px);
   border-color: #d6415e;
 }
-.tile b {
+.skill-icon {
   display: block;
-  font: 600 30px Consolas;
-  margin-bottom: 16px;
-  color: var(--ink);
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 14px;
+  transition: transform 0.25s;
+}
+.tile:hover .skill-icon {
+  transform: translateY(-2px) scale(1.08);
+}
+.long .skill-icon {
+  width: 24px;
+  height: 24px;
+  margin: 0;
 }
 #tiles.long {
   grid-template-columns: 1fr 1fr;
 }
 .long .tile {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  overflow-wrap: anywhere;
   text-align: left;
   padding: 12px;
   font-size: 15px;
@@ -550,8 +564,8 @@ dialog h4 {
     grid-template-columns: 1fr 1fr;
     margin-top: 24px;
   }
-  .long .tile {
-    overflow-wrap: anywhere;
+  #tiles.long {
+    grid-template-columns: 1fr;
   }
   article,
   article:first-of-type {

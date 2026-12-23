@@ -1,4 +1,5 @@
-﻿import React, { useEffect, useRef } from "react";
+import { loadPortrait } from "./portraitData";
+import React, { useEffect, useRef } from "react";
 function field(canvas, mobile) {
   const ctx = canvas.getContext("2d");
   const size = (canvas.width = canvas.height = mobile ? 720 : 1200);
@@ -32,7 +33,7 @@ function field(canvas, mobile) {
   }
 }
 // Six bytes per sample: x and y in sixteenths, estimated depth and brightness.
-function portrait(canvas, buffer, mobile) {
+function portrait(canvas, buffer, mobile, assembled) {
   const data = new DataView(buffer);
   const ctx = canvas.getContext("2d");
   const size = (canvas.width = canvas.height = mobile ? 640 : 1024);
@@ -79,12 +80,13 @@ function portrait(canvas, buffer, mobile) {
     const cos = Math.cos(angle),
       sin = Math.sin(angle);
     const bob = still ? 0 : Math.sin(time * 0.0013) * 4;
-    const intro = still ? 1 : Math.min(1, time / 1800);
+    const intro = still || assembled ? 1 : Math.min(1, time / 1800);
     for (let k = 0; k < points.length; k += 9) {
       const seed = points[k + 6],
         y = points[k + 1];
       const turnWeight = Math.min(1, Math.max(0.08, (217 - y) / 96));
-      const spread = Math.max(0, 1 - intro * (1.5 - 0.5 * seed)) ** 3;
+      const remaining = intro < 1 ? Math.max(0, 1 - intro * (1.5 - 0.5 * seed)) : 0;
+      const spread = remaining * remaining * remaining;
       let x0 =
         320 +
         points[k] * (1 + (cos - 1) * turnWeight) +
@@ -96,8 +98,9 @@ function portrait(canvas, buffer, mobile) {
       if (pointer.active && !still) {
         const dx = x0 - pointer.x,
           dy = y0 - pointer.y,
-          dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 76) {
+          squared = dx * dx + dy * dy;
+        if (squared < 76 * 76) {
+          const dist = Math.sqrt(squared);
           const force = ((76 - dist) * (0.86 + seed * 1.55)) / (dist || 1);
           tx = dx * force + points[k + 4] * force * 3;
           ty = dy * force + points[k + 5] * force * 3;
@@ -161,7 +164,8 @@ export default function Art({ opening }) {
         return;
       }
       if (now - last >= 30) {
-        start ??= now - (opening ? 1800 : 0);
+        // Start from the pose already visible under the fading intro.
+        start ??= now;
         pointer.turn += (target - pointer.turn) * 0.08;
         draw(now - start, pointer, false);
         last = now;
@@ -177,7 +181,7 @@ export default function Art({ opening }) {
     function setup() {
       field(el.firstChild, mobile.matches);
       if (buffer) {
-        draw = portrait(el.lastChild, buffer, mobile.matches);
+        draw = portrait(el.lastChild, buffer, mobile.matches, opening);
         if (intro.current) draw(0, pointer, true);
       }
       play();
@@ -210,12 +214,7 @@ export default function Art({ opening }) {
     el.addEventListener("pointerup", release, options);
     mobile.addEventListener("change", setup, options);
     reduce.addEventListener("change", play, options);
-    setup();
-    fetch("/portrait.bin", options)
-      .then((response) => {
-        if (!response.ok) throw Error("Portrait unavailable");
-        return response.arrayBuffer();
-      })
+    loadPortrait()
       .then((bytes) => {
         if (!controller.signal.aborted) {
           buffer = bytes;

@@ -59,6 +59,8 @@ Vite writes the production files to `dist/`. Rebuild after making changes to ref
 
 Keep the illustrations in the same order as the entries in `projects.json`. Each project uses its position in the list to select its illustration.
 
+The [skill icons](public/skills.svg) include marks from [SVG Logos](https://icon-sets.iconify.design/logos/) and [Simple Icons](https://icon-sets.iconify.design/simple-icons/), distributed under CC0. Brand marks belong to their respective owners. The icon mapping is in `src/main.jsx`.
+
 ## Deploy to Vercel
 
 1. Import the Git repository and choose the directory containing `package.json` and `vercel.json` as the project root.

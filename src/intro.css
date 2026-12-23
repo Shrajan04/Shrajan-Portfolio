@@ -1,6 +1,9 @@
 .portfolio {
   display: contents;
 }
+html {
+  scrollbar-gutter: stable;
+}
 html:has(.opening) {
   overflow: hidden;
 }

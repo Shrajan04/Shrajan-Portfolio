@@ -146,7 +146,7 @@ function Hero({ opening }) {
         <h1>
           Shrajan<em>.</em>
         </h1>
-        <Typewriter speed={70} delay={320} firstLine paused={opening}>
+        <Typewriter speed={70} firstLine paused={opening}>
           <div className="role">Software Developer &amp; AI Engineer</div>
           <p>
             I build intelligent applications using Generative AI,
@@ -169,6 +169,53 @@ function Hero({ opening }) {
   );
 }
 const inks = ["#ff5062", "#ffa08e", "#ff849c", "#ff6e49", "#ffc5ac", "#ff627b"];
+const skillIcons = {
+  "Python": "python",
+  "C": "c",
+  "C++": "cplusplus",
+  "Java": "java",
+  "JavaScript": "javascript",
+  "SQL": "database",
+  "Data Structures and Algorithms": "tree",
+  "Object-Oriented Programming": "cube",
+  "Problem-solving": "idea",
+  "Artificial Intelligence and Machine Learning": "chip",
+  "Large Language Models": "chat",
+  "Retrieval-Augmented Generation": "file",
+  "LangChain": "langchain",
+  "LangGraph": "langgraph",
+  "Agentic AI": "bot",
+  "Hybrid Search using BM25 and Vector Search": "search",
+  "Vector Embeddings": "vector",
+  "LLM Evaluation": "chart",
+  "Natural Language Processing": "speech",
+  "Computer Vision": "eye",
+  "YOLOv8": "yolo",
+  "OpenCV": "opencv",
+  "ChromaDB": "chroma",
+  "Node.js": "nodejs-icon",
+  "Express.js": "express",
+  "FastAPI": "fastapi-icon",
+  "REST APIs": "api",
+  "JWT Authentication": "jwt-icon",
+  "React": "react",
+  "Vite": "vitejs",
+  "MongoDB": "mongodb-icon",
+  "MySQL": "mysql-icon",
+  "PostgreSQL": "postgresql",
+  "AWS": "aws",
+  "Docker": "docker-icon",
+  "Docker Compose": "docker-icon",
+  "Git": "git",
+  "GitHub": "github",
+  "GitHub Actions": "github-actions",
+  "Postman": "postman-icon",
+  "Selenium IDE": "selenium",
+  "pytest": "pytest",
+  "API Testing": "apiTest",
+  "Functional Testing": "test"
+};
+
 function Skills() {
   const [category, select] = useState(Object.keys(skills)[0]);
   return (
@@ -190,31 +237,12 @@ function Skills() {
         aria-live="polite"
         className={skills[category].length > 8 ? "long" : ""}
       >
-        {skills[category].map((s, i) => (
-          <div
-            key={category + s}
-            className="tile"
-            style={{ "--ink": inks[i % 6] }}
-          >
-            {skills[category].length <= 8 && (
-              <b aria-hidden="true">
-                {{
-                  Python: "Py",
-                  JavaScript: "JS",
-                  Java: "J",
-                  "C++": "C++",
-                  SQL: "SQL",
-                  AWS: "AWS",
-                  Git: "Git",
-                  MySQL: "My",
-                  GitHub: "GH",
-                  "GitHub Actions": "GA",
-                  "Docker Compose": "DC",
-                  "API Testing": "API",
-                }[s] || s.slice(0, 2)}
-              </b>
-            )}
-            {s}
+        {skills[category].map((s) => (
+          <div key={category + s} className="tile">
+            <svg className="skill-icon" aria-hidden="true">
+              <use href={`/skills.svg#${skillIcons[s] || "cube"}`} />
+            </svg>
+            <span>{s}</span>
           </div>
         ))}
       </div>
@@ -296,6 +324,7 @@ function Heading({ label, children }) {
   );
 }
 function App() {
+  const [revealing, setRevealing] = useState(false);
   const [opening, setOpening] = useState(
     () =>
       !location.hash &&
@@ -312,12 +341,12 @@ function App() {
 
   return (
     <>
-      {opening && <Intro finish={setOpening} />}
+      {opening && <Intro finish={setOpening} reveal={setRevealing} />}
       <div className="portfolio" inert={opening}>
         <div className="particle-sky" aria-hidden="true" />
         <Header />
         <main>
-          <Hero opening={opening} />
+          <Hero opening={opening && !revealing} />
           <section id="About">
             <div>
               <Heading label="01 / Profile">About Me</Heading>

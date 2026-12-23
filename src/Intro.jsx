@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import "./intro.css";
 import logo from "./logo.svg?raw";
+import { loadPortrait } from "./portraitData";
 
 const duration = 5000;
 const smooth = (x) => {
@@ -8,7 +9,7 @@ const smooth = (x) => {
   return t * t * (3 - 2 * t);
 };
 
-export default function Intro({ finish }) {
+export default function Intro({ finish, reveal }) {
   const ref = useRef(null);
   useEffect(() => {
     const canvas = ref.current;
@@ -20,6 +21,7 @@ export default function Intro({ finish }) {
       if (e.key === "Escape") close();
     };
     const timer = setTimeout(close, duration);
+    const revealTimer = setTimeout(() => reveal(true), duration - 720);
     window.addEventListener("keydown", key);
     motion.addEventListener("change", close);
 
@@ -49,9 +51,7 @@ export default function Intro({ finish }) {
       },
     );
     let width, height, unit, box, frame, cloud;
-    const controller = new AbortController();
-    fetch("/portrait.bin", { signal: controller.signal })
-      .then((r) => r.arrayBuffer())
+    loadPortrait()
       .then((bytes) => {
         if (bytes.byteLength >= points.length * 6) cloud = new DataView(bytes);
       })
@@ -101,18 +101,18 @@ export default function Intro({ finish }) {
     }
     frame = requestAnimationFrame(draw);
     return () => {
-      controller.abort();
+      clearTimeout(revealTimer);
       clearTimeout(timer);
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", resize);
       window.removeEventListener("keydown", key);
       motion.removeEventListener("change", close);
     };
-  }, [finish]);
+  }, [finish, reveal]);
   return (
     <div className="opening" style={{ "--runtime": duration + "ms" }}>
       <canvas ref={ref} aria-hidden="true" />
-      <strong>Shrajan</strong>
+      <strong>Portfolio</strong>
       <button onClick={() => finish(false)}>
         Skip intro <span aria-hidden="true">→</span>
       </button>
