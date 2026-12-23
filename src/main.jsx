@@ -314,6 +314,7 @@ function App() {
     <>
       {opening && <Intro finish={setOpening} />}
       <div className="portfolio" inert={opening}>
+        <div className="particle-sky" aria-hidden="true" />
         <Header />
         <main>
           <Hero opening={opening} />

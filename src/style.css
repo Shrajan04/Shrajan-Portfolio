@@ -15,6 +15,42 @@ body {
     16px "Segoe UI",
     sans-serif;
 }
+#root {
+  isolation: isolate;
+}
+.particle-sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.particle-sky::before,
+.particle-sky::after {
+  content: "";
+  position: absolute;
+  inset: 0 -24px -480px;
+  background: url("./embers.svg") repeat;
+  animation: float-embers 58s linear infinite;
+}
+.particle-sky::after {
+  --sway: -22px;
+  background-position: 190px 113px;
+  opacity: 0.72;
+  animation-duration: 34s;
+}
+@keyframes float-embers {
+  0% { transform: translateY(0); }
+  50% { transform: translate(var(--sway, 18px), -240px); }
+  100% { transform: translateY(-480px); }
+}
+@media (max-width: 800px) {
+  .particle-sky::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .particle-sky::before,
+  .particle-sky::after { animation: none; }
+}
 header,
 section,
 footer {
@@ -197,7 +233,7 @@ article {
 }
 #About,
 #Projects {
-  background: #180d13;
+  background: rgb(48 25 37 / 25%);
 }
 #About p {
   margin: 0 0 20px;
