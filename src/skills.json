@@ -1,0 +1,42 @@
+{
+  "Programming Languages": ["Python", "C", "C++", "Java", "JavaScript", "SQL"],
+  "Core Competencies": [
+    "Data Structures and Algorithms",
+    "Object-Oriented Programming",
+    "Problem-solving",
+    "Artificial Intelligence and Machine Learning",
+    "Large Language Models",
+    "Retrieval-Augmented Generation",
+    "LangChain",
+    "LangGraph",
+    "Agentic AI",
+    "Hybrid Search using BM25 and Vector Search",
+    "Vector Embeddings",
+    "LLM Evaluation",
+    "Natural Language Processing",
+    "Computer Vision",
+    "YOLOv8",
+    "OpenCV",
+    "ChromaDB"
+  ],
+  "Backend and Web Development": [
+    "Node.js",
+    "Express.js",
+    "FastAPI",
+    "REST APIs",
+    "JWT Authentication",
+    "React",
+    "Vite"
+  ],
+  "Databases": ["MongoDB", "MySQL", "PostgreSQL", "ChromaDB"],
+  "Cloud, DevOps and Development Tools": [
+    "AWS",
+    "Docker",
+    "Docker Compose",
+    "Git",
+    "GitHub",
+    "GitHub Actions",
+    "Postman"
+  ],
+  "Testing": ["Selenium IDE", "pytest", "API Testing", "Functional Testing"]
+}

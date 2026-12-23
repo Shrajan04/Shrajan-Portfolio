@@ -1,0 +1,37 @@
+# Dependencies and generated output
+node_modules/
+dist/
+.vite/
+coverage/
+.review/
+playwright-report/
+test-results/
+*.zip
+*.log
+*.temp-*.mjs
+
+# Local settings and credentials
+.vercel/
+.env
+.env.*
+!.env.example
+.npmrc
+*.local
+*.pem
+*.key
+
+# Editor and OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local previews and original photos (keep the logo and portrait data)
+/*.png
+/*.jpg
+/*.jpeg
+/*.mov
+/*.mp4
+/Design.html
+

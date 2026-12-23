@@ -1,0 +1,65 @@
+[
+  {
+    "title": "Enterprise Multimodal RAG Platform",
+    "stack": "React, FastAPI, LangChain, LangGraph, ChromaDB, PostgreSQL, Gemini API, Vision OCR, Docker and Docker Compose.",
+    "why": "Finding specific information across company documents can be time-consuming, especially when information is scattered across PDFs, DOCX files, presentations and scanned documents. Traditional search struggles with these formats, while plain LLM chatbots can generate unsupported answers without reliable source citations.",
+    "how": "I indexed documents in ChromaDB and combined BM25 keyword search with vector search using Reciprocal Rank Fusion. A LangGraph agent handles query rewriting, while Gemini Vision performs OCR on scanned documents. The system generates answers with source citations. FastAPI handles authentication, document uploads, chat and document deletion. React provides the user interface, and Docker Compose runs the application stack.",
+    "outcomes": [
+      "Top-3 Hit Rate improved from 92% to 100%.",
+      "MRR improved from 0.85 to 0.93.",
+      "100% LLM-judged correctness on the evaluation set.",
+      "100% LLM-judged faithfulness on the evaluation set.",
+      "Correctly refused all 5 unanswerable questions.",
+      "73% test coverage.",
+      "12 out of 12 tests passed."
+    ],
+    "summary": "A document assistant that searches PDFs, DOCX files, presentations and scans to answer questions with source citations.",
+    "highlight": "Evaluation set · Top-3 hit rate rose from 92% to 100%.",
+    "features": "Hybrid retrieval · Query rewriting · OCR · Cited answers"
+  },
+  {
+    "title": "Student Course Tracker (MERN)",
+    "stack": "React, Vite, Node.js, Express.js, MongoDB, JWT, bcrypt, node-cron and Recharts.",
+    "why": "Students often manage courses, assignments, grades and deadlines across different places, making it difficult to stay organised and avoid missed deadlines.",
+    "how": "I developed a Node.js and Express REST API with seven resources backed by MongoDB. The backend is organised into routes, controllers and models. JWT authentication, bcrypt and error-handling middleware support authentication, password security and application reliability. A node-cron job checks upcoming due items every minute and creates notifications. The React frontend uses Recharts to visualise academic performance through a GPA dashboard.",
+    "outcomes": [
+      "REST API with 7 resources.",
+      "JWT authentication and bcrypt password hashing.",
+      "Automated deadline reminders.",
+      "Scheduled checks every minute.",
+      "Interactive GPA dashboard."
+    ],
+    "summary": "A single workspace for courses, assignments, grades and deadlines, with an interactive GPA dashboard.",
+    "highlight": "Deadline checks run every minute.",
+    "features": "Course tracking · Deadline reminders · GPA charts"
+  },
+  {
+    "title": "Microplastic Detection (YOLOv8)",
+    "stack": "YOLOv8n, Python, OpenCV, Flask and React.",
+    "why": "Manually counting and classifying microplastics in water samples is time-consuming. Understanding the potential health implications associated with different microplastic types is also challenging.",
+    "how": "I trained a YOLOv8n object detection model using 1,240 microscopic images across four classes, Fiber, Film, Fragment and Pellet. OpenCV processes the detections, counts particles and estimates their size. A Flask API serves the detection results, while a React interface presents the results and maps microplastic types to literature-based potential health risks.",
+    "outcomes": [
+      "92.9% precision.",
+      "94.3% recall.",
+      "91.7% mAP@0.5.",
+      "1,240 microscopic training images.",
+      "Four detection classes.",
+      "Automated particle counting.",
+      "Particle size estimation.",
+      "Literature-based health risk awareness."
+    ],
+    "summary": "A computer vision system that classifies, counts and estimates the size of microplastics in water samples.",
+    "highlight": "92.9% precision and 94.3% recall across four classes.",
+    "features": "Detection · Counting · Size estimation · Literature-based risk information for awareness only, without clinical or individual risk predictions."
+  },
+  {
+    "title": "Banking Fraud Workflow Testing",
+    "stack": "Selenium and Unit Testing.",
+    "why": "Bugs in banking and fraud-related workflows can be costly if they reach production. Manual testing alone can make repeated verification difficult and time-consuming.",
+    "how": "I developed Selenium test suites to validate user interface workflows and unit tests to verify application logic.",
+    "outcomes": ["30 automated tests.", "7 test suites.", "10 unit tests."],
+    "summary": "Automated checks for banking and fraud workflows, covering user interactions and application logic.",
+    "highlight": "30 automated tests, 7 test suites and 10 unit tests.",
+    "features": "Selenium UI workflows · Unit tests for application logic"
+  }
+]
