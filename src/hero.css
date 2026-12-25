@@ -19,7 +19,7 @@ nav {
 }
 nav a {
   font: clamp(10px, 1.14vw, 18px) Arial;
-  color: #f4dfe3;
+  color: var(--text);
 }
 nav .active {
   box-shadow: none;
@@ -36,7 +36,7 @@ nav .active {
 header .btn {
   border-color: #5b2634;
   background: #201219;
-  color: #fff6f5;
+  color: var(--text);
   border-radius: clamp(6px, 0.58vw, 10px);
   font: 600 clamp(10px, 1.1vw, 18px) Arial;
   justify-content: center;
@@ -45,7 +45,7 @@ header .btn {
 }
 .btn.fill {
   background: #c81035;
-  color: #fff;
+  color: var(--text);
   border-color: transparent;
 }
 .btn.fill:hover {
@@ -75,7 +75,7 @@ h1 {
   font: bold 11.25vw/0.99 Arial;
   letter-spacing: -0.075em;
   margin: 0.6vw 0 1.9vw -0.045em;
-  color: #fff6f4;
+  color: var(--text);
 }
 h1 em {
   display: inline-block;
@@ -112,7 +112,7 @@ h1 em {
 }
 #Home p {
   max-width: 39vw;
-  color: #e1cbd1;
+  color: var(--text-secondary);
   font: 1.39vw/1.66 Arial;
   margin: 1.45vw 0 2.55vw;
 }
@@ -124,7 +124,7 @@ h1 em {
   flex-wrap: wrap;
   gap: 8px 0;
   margin-top: 3vw;
-  color: #e6ccd2;
+  color: var(--text-secondary);
   font:
     clamp(9px, 1vw, 18px) Consolas,
     monospace;

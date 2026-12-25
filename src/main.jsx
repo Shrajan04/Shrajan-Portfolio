@@ -137,6 +137,7 @@ function Header() {
   );
 }
 import Intro from "./Intro";
+import Cursor from "./Cursor";
 
 function Hero({ opening }) {
   return (
@@ -342,6 +343,7 @@ function App() {
   return (
     <>
       {opening && <Intro finish={setOpening} reveal={setRevealing} />}
+      <Cursor />
       <div className="portfolio" inert={opening}>
         <div className="particle-sky" aria-hidden="true" />
         <Header />

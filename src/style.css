@@ -5,12 +5,14 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 78px;
   --c: #ff5268;
+  --text: #f5f1e8;
+  --text-secondary: #e2ded6;
   --l: #402029;
 }
 body {
   margin: 0;
   background: #10090d;
-  color: #fff6f6;
+  color: var(--text);
   font:
     16px "Segoe UI",
     sans-serif;
@@ -98,7 +100,7 @@ nav {
 nav a,
 footer,
 .links {
-  color: #d0b7bf;
+  color: var(--text-secondary);
   font-size: 15px;
 }
 a:hover,
@@ -116,7 +118,7 @@ nav .active {
   font: bold 23px Arial;
   letter-spacing: -1px;
   gap: 10px;
-  color: white;
+  color: var(--text);
 }
 svg {
   width: 22px;
@@ -205,12 +207,12 @@ h4 {
 }
 p,
 li {
-  color: #cfbac1;
+  color: var(--text-secondary);
   line-height: 1.75;
   font-size: 18px;
 }
 strong {
-  color: #fff3f3;
+  color: var(--text);
   font-weight: 500;
 }
 .links {
@@ -246,7 +248,7 @@ aside button {
   padding: 18px 0;
   border-bottom: 1px solid var(--l);
   gap: 16px;
-  color: #d9bec6;
+  color: var(--text-secondary);
 }
 aside button:before {
   content: "+";
