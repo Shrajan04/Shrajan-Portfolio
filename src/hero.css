@@ -52,6 +52,7 @@ header .btn {
   background: #df153b;
 }
 #Home {
+  overflow: clip;
   min-height: max(calc(100svh - var(--bar)), 50vw);
   display: flex;
   align-items: center;
@@ -144,6 +145,16 @@ h1 em {
   );
   mask-image: radial-gradient(ellipse, black 56%, transparent 75%);
   touch-action: pan-y;
+}
+@keyframes portrait-bob {
+  from { transform: translate3d(0, -0.625%, 0); }
+  to { transform: translate3d(0, 0.625%, 0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .portrait-float {
+    animation: portrait-bob 2.42s ease-in-out -1.21s infinite alternate;
+    will-change: transform;
+  }
 }
 .art canvas {
   position: absolute;

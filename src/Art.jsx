@@ -36,7 +36,24 @@ function field(canvas, mobile) {
 function portrait(canvas, buffer, mobile, assembled) {
   const data = new DataView(buffer);
   const ctx = canvas.getContext("2d");
-  const size = (canvas.width = canvas.height = mobile ? 640 : 1024);
+  const size = mobile ? 640 : 1024;
+  // Filter the particle texture once at display resolution before it moves.
+  const source = document.createElement("canvas");
+  source.width = source.height = size;
+  const raster = source.getContext("2d");
+  function present() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+  }
+  function resize() {
+    const width = Math.round(canvas.getBoundingClientRect().width * window.devicePixelRatio);
+    const target = Math.max(1, Math.min(width, size * 2));
+    if (canvas.width === target && canvas.height === target) return;
+    canvas.width = canvas.height = target;
+    ctx.imageSmoothingQuality = "high";
+    present();
+  }
+  resize();
   const scale = size / 640;
   const count = Math.floor(buffer.byteLength / (mobile ? 12 : 6));
   const points = new Float32Array(count * 9);
@@ -72,36 +89,32 @@ function portrait(canvas, buffer, mobile, assembled) {
       i * 9,
     );
   }
-  return (time, pointer, still) => {
-    power.fill(0);
-    const angle = still
-      ? 0
-      : Math.sin(time * 0.00078) * 0.068 + pointer.turn * 0.045;
-    const cos = Math.cos(angle),
-      sin = Math.sin(angle);
-    const bob = still ? 0 : Math.sin(time * 0.0013) * 4;
+  let settled = false;
+  function draw(time, pointer, still) {
     const intro = still || assembled ? 1 : Math.min(1, time / 1800);
+    const scattering = pointer.active && !still;
+    // Follow the independently animated canvas even when the mouse is stationary.
+    const rect = scattering && canvas.getBoundingClientRect();
+    const pointerY = scattering ? (640 * (pointer.y - rect.top)) / rect.height : 0;
+    if (settled && intro === 1 && !scattering) return;
+    settled = intro === 1 && !scattering;
+    power.fill(0);
     for (let k = 0; k < points.length; k += 9) {
       const seed = points[k + 6],
         y = points[k + 1];
-      const turnWeight = Math.min(1, Math.max(0.08, (217 - y) / 96));
       const remaining = intro < 1 ? Math.max(0, 1 - intro * (1.5 - 0.5 * seed)) : 0;
       const spread = remaining * remaining * remaining;
-      let x0 =
-        320 +
-        points[k] * (1 + (cos - 1) * turnWeight) +
-        points[k + 2] * sin * turnWeight +
-        points[k + 4] * spread * 510;
-      let y0 = 320 + y + bob + points[k + 5] * spread * 520;
+      const x0 = 320 + points[k] + points[k + 4] * spread * 510;
+      const y0 = 320 + y + points[k + 5] * spread * 520;
       let tx = 0,
         ty = 0;
-      if (pointer.active && !still) {
+      if (scattering) {
         const dx = x0 - pointer.x,
-          dy = y0 - pointer.y,
+          dy = y0 - pointerY,
           squared = dx * dx + dy * dy;
         if (squared < 76 * 76) {
           const dist = Math.sqrt(squared);
-          const force = ((76 - dist) * (0.86 + seed * 1.55)) / (dist || 1);
+          const force = ((76 - dist) * (0.86 + seed * 1.55)) / Math.max(dist, 3);
           tx = dx * force + points[k + 4] * force * 3;
           ty = dy * force + points[k + 5] * force * 3;
         }
@@ -109,6 +122,11 @@ function portrait(canvas, buffer, mobile, assembled) {
       const ease = still ? 1 : tx || ty ? 0.32 : 0.135;
       points[k + 7] += (tx - points[k + 7]) * ease;
       points[k + 8] += (ty - points[k + 8]) * ease;
+      if (!scattering) {
+        if (Math.abs(points[k + 7]) + Math.abs(points[k + 8]) < 0.01)
+          points[k + 7] = points[k + 8] = 0;
+        else settled = false;
+      }
       const X = (x0 + points[k + 7]) * scale,
         Y = (y0 + points[k + 8]) * scale;
       if (X < 0 || Y < 0 || X >= size - 2 || Y >= size - 2) continue;
@@ -125,6 +143,7 @@ function portrait(canvas, buffer, mobile, assembled) {
     }
     // Blend nearby samples to preserve facial shading between the bright points.
     for (let i = size + 1; i < power.length - size - 1; i++) {
+      if (i % size === 0 || i % size === size - 1) continue;
       const sides =
         power[i - 1] + power[i + 1] + power[i - size] + power[i + size];
       const corners =
@@ -135,8 +154,11 @@ function portrait(canvas, buffer, mobile, assembled) {
       const intensity = power[i] * 0.38 + sides * 0.105 + corners * 0.05;
       rgba[i] = colors[Math.min(1023, intensity | 0)];
     }
-    ctx.putImageData(pixels, 0, 0);
-  };
+    raster.putImageData(pixels, 0, 0);
+    present();
+  }
+  draw.resize = resize;
+  return draw;
 }
 
 export default function Art({ opening }) {
@@ -149,14 +171,13 @@ export default function Art({ opening }) {
     const el = holder.current;
     const mobile = matchMedia("(max-width: 800px)"),
       reduce = matchMedia("(prefers-reduced-motion: reduce)");
-    const pointer = { active: false, x: 0, y: 0, turn: 0 };
+    const pointer = { active: false, x: 0, y: 0 };
     let draw,
       frame,
       start,
       last = 0,
       visible = true,
-      buffer,
-      target = 0;
+      buffer;
     const controller = new AbortController();
     function tick(now) {
       if (intro.current) {
@@ -166,7 +187,6 @@ export default function Art({ opening }) {
       if (now - last >= 30) {
         // Start from the pose already visible under the fading intro.
         start ??= now;
-        pointer.turn += (target - pointer.turn) * 0.08;
         draw(now - start, pointer, false);
         last = now;
       }
@@ -189,13 +209,11 @@ export default function Art({ opening }) {
     function move(e) {
       const rect = el.getBoundingClientRect();
       pointer.x = (640 * (e.clientX - rect.left)) / rect.width;
-      pointer.y = (640 * (e.clientY - rect.top)) / rect.height;
+      pointer.y = e.clientY;
       pointer.active = true;
-      target = pointer.x / 320 - 1;
     }
     function reset() {
       pointer.active = false;
-      target = 0;
     }
     function release(e) {
       if (e.pointerType !== "mouse") reset();
@@ -207,6 +225,7 @@ export default function Art({ opening }) {
     });
     observer.observe(el);
     const options = { signal: controller.signal };
+    window.addEventListener("resize", () => draw?.resize(), options);
     el.addEventListener("pointermove", move, options);
     el.addEventListener("pointerdown", move, options);
     el.addEventListener("pointerleave", reset, options);
@@ -238,7 +257,7 @@ export default function Art({ opening }) {
       ref={holder}
     >
       <canvas />
-      <canvas />
+      <canvas className={opening ? undefined : "portrait-float"} />
     </div>
   );
 }
